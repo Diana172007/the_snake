@@ -1,4 +1,4 @@
-from random import choice, randint
+from random import randint
 
 import pygame
 
@@ -16,14 +16,8 @@ RIGHT = (1, 0)
 
 # Цвет фона - черный:
 BOARD_BACKGROUND_COLOR = (0, 0, 0)
-
-# Цвет границы ячейки
 BORDER_COLOR = (93, 216, 228)
-
-# Цвет яблока
 APPLE_COLOR = (255, 0, 0)
-
-# Цвет змейки
 SNAKE_COLOR = (0, 255, 0)
 
 # Скорость движения змейки:
@@ -31,40 +25,48 @@ SPEED = 20
 
 # Настройка игрового окна:
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
-
-# Заголовок окна игрового поля:
 pygame.display.set_caption("Змейка")
 
 # Настройка времени:
 clock = pygame.time.Clock()
 
 
-# Тут опишите все классы игры.
 class GameObject:
+    """Базовый класс для всех игровых объектов."""
+
     def __init__(self, position=None, body_color=(0, 255, 0)):
+        """Инициализирует базовые атрибуты игрового объекта."""
         self.position = position
         self.body_color = body_color
 
     def draw(self):
+        """Абстрактный метод для отрисовки объекта."""
         pass
 
 
 class Apple(GameObject):
+    """Класс яблока, которое собирает змейка."""
+
     def __init__(self, position=None, body_color=APPLE_COLOR):
+        """Создает яблоко со случайной начальной позицией."""
         super().__init__(self.randomize_position(position), body_color)
 
     def randomize_position(self, position=None):
+        """Устанавливает случайную позицию яблока в пределах поля."""
         new_position_X = randint(0, GRID_WIDTH - 1) * GRID_SIZE
         new_position_Y = randint(0, GRID_HEIGHT - 1) * GRID_SIZE
         return (new_position_X, new_position_Y)
 
     def draw(self):
+        """Отрисовывает яблоко на игровом экране."""
         rect = pygame.Rect(self.position, (GRID_SIZE, GRID_SIZE))
         pygame.draw.rect(screen, self.body_color, rect)
         pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
 
 
 class Snake(GameObject):
+    """Класс змейки, управляемой игроком."""
+
     def __init__(
         self,
         length=1,
@@ -73,6 +75,7 @@ class Snake(GameObject):
         next_direction=None,
         body_color=SNAKE_COLOR,
     ):
+        """Инициализирует начальное состояние змейки."""
         if positions is None:
             positions = [(320, 240)]
 
@@ -84,50 +87,51 @@ class Snake(GameObject):
         self.last = None
 
     def update_direction(self):
+        """Обновляет текущее направление движения змейки."""
         if self.next_direction:
             self.direction = self.next_direction
             self.next_direction = None
 
     def move(self, grew=False):
+        """Двигает змейку на одну клетку в текущем направлении."""
         old_x, old_y = self.positions[0]
         x, y = self.direction
         new_head = (old_x + x, old_y + y)
         self.positions.insert(0, new_head)
-
         if not grew:
             self.last = self.positions.pop()
         else:
             self.last = None
 
-    # Метод draw класса Snake
     def draw(self):
+        """Отрисовывает змейку на экране, затирая ее предыдущий след."""
         for position in self.positions[:-1]:
             rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
             pygame.draw.rect(screen, self.body_color, rect)
             pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
 
-        # Отрисовка головы змейки
         head_rect = pygame.Rect(self.positions[0], (GRID_SIZE, GRID_SIZE))
         pygame.draw.rect(screen, self.body_color, head_rect)
         pygame.draw.rect(screen, BORDER_COLOR, head_rect, 1)
 
-        # Затирание последнего сегмента
         if self.last:
             last_rect = pygame.Rect(self.last, (GRID_SIZE, GRID_SIZE))
             pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
 
     def get_head_position(self):
+        """Возвращает текущие координаты головы змейки."""
         return self.positions[0]
 
     def reset(self):
+        """Сбрасывает змейку в начальное состояние."""
         self.positions = [(320, 240)]
         self.length = 1
         self.direction = (1, 0)
         self.next_direction = None
 
 
-# Функция обработки действий пользователя
 def handle_keys(game_object):
+    """Обрабатывает нажатия клавиш для изменения направления змейки."""
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
@@ -144,15 +148,13 @@ def handle_keys(game_object):
 
 
 def main():
-    # Инициализация PyGame:
+    """Запускает основной игровой цикл."""
     pygame.init()
-    # Тут нужно создать экземпляры классов.
     snake = Snake()
     apple = Apple()
 
     while True:
         clock.tick(SPEED)
-
         screen.fill(BOARD_BACKGROUND_COLOR)
 
         handle_keys(snake)
