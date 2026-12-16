@@ -75,7 +75,6 @@ class Snake(GameObject):
         next_direction=None,
         body_color=SNAKE_COLOR,
     ):
-        """Инициализирует начальное состояние змейки."""
         if positions is None:
             positions = [(320, 240)]
 
